@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>من الصفر إلى تكوين عيلة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{padding:14px;background:#172b40;font-size:23px;font-weight:bold}
+#stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px}
+.stat{background:#243b53;padding:10px 15px;border-radius:12px}
+canvas{width:96%;max-width:900px;height:auto;background:#8bc9e9;border:3px solid #fff;border-radius:15px}
+#message{background:#243b53;margin:10px auto;padding:13px;width:94%;max-width:700px;border-radius:12px;min-height:45px}
+.buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:12px}
+button{border:0;border-radius:12px;padding:13px 17px;font-size:16px;font-weight:bold;background:#e8ad40;color:#17202b}
+button:active{transform:scale(.94)}
+.move{background:#3d759f;color:white;min-width:65px}
+#family{font-size:18px;padding:10px}
+</style>
+</head>
+<body>
+
+<header>🏡 من الصفر إلى تكوين عيلة</header>
+
+<div id="stats">
+<div class="stat">💰 المال: <span id="money">20</span></div>
+<div class="stat">🏠 البيت: <span id="house">غرفة صغيرة</span></div>
+<div class="stat">💼 الوظيفة: <span id="job">عاطل</span></div>
+<div class="stat">❤️ السعادة: <span id="happy">50</span></div>
+</div>
+
+<canvas id="game" width="900" height="430"></canvas>
+
+<div id="message">أنت شاب فقير، ابدأ حياتك وابحث عن عمل!</div>
+
+<div id="family">👤 أنت وحدك الآن</div>
+
+<div class="buttons">
+<button onclick="work()">💼 اشتغل واكسب فلوس</button>
+<button onclick="propose()">💍 تقدم للزواج</button>
+<button onclick="buyHouse()">🏠 شراء بيت</button>
+<button onclick="buyFood()">🍔 اشتري أكل</button>
+<button onclick="buyGift()">🎁 هدية للعيلة</button>
+<button onclick="upgrade()">⭐ طوّر وظيفتك</button>
+<button onclick="saveGame()">💾 حفظ اللعبة</button>
+<button onclick="resetGame()">🔄 بداية جديدة</button>
+</div>
+
+<div class="buttons">
+<button class="move" onclick="move(-1)">⬅️</button>
+<button class="move" onclick="move(1)">➡️</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let money=20;
+let house=0;
+let job=0;
+let happy=50;
+let married=false;
+let children=0;
+let food=3;
+let gifts=0;
+let x=160;
+let frame=0;
+
+const jobs=[
+"عاطل",
+"عامل نظافة",
+"عامل مطعم",
+"موظف متجر",
+"مدير شركة",
+"رجل أعمال"
+];
+
+function say(t){
+ document.getElementById("message").textContent=t;
+ update();
+}
+
+function update(){
+ document.getElementById("money").textContent=money;
+ document.getElementById("house").textContent=
+ ["غرفة صغيرة","شقة صغيرة","بيت جميل","فيلا فخمة"][house];
+ document.getElementById("job").textContent=jobs[job];
+ document.getElementById("happy").textContent=happy;
+ document.getElementById("family").textContent=
+ married ?
+ "👨‍👩‍👧‍👦 عيلتك: أنت وزوجتك و "+children+" أطفال | 🍔 الطعام: "+food+" | 🎁 الهدايا: "+gifts
+ : "👤 أنت وحدك الآن";
+}
+
+function work(){
+ if(job===0){
+   job=1;
+   money+=35;
+   say("مبروك! حصلت على أول وظيفة. كسبت 35 جنيه.");
+ }else{
+   let earn=[0,35,65,100,160,250][job];
+   money+=earn;
+   say("اشتغلت النهارده وكسبت "+earn+" جنيه! استمر في بناء حياتك.");
+ }
+ happy=Math.min(100,happy+3);
+ update();
+}
+
+function propose(){
+ if(married){
+  say("أنت بالفعل كوّنت عيلة جميلة ❤️");
+  return;
+ }
+ if(money<200){
+  say("تم رفض طلبك! حاول تجمع 200 جنيه وتحسّن ظروف حياتك الأول.");
+  happy=Math.max(0,happy-5);
+ }else{
+  money-=200;
+  married=true;
+  happy=90;
+  say("🎉 تمت الموافقة! مبروك، بدأت تكوّن عيلتك!");
+ }
+ update();
+}
+
+function buyHouse(){
+ let prices=[0,400,1200,3000];
+ if(house>=3){
+  say("عندك بالفعل أجمل بيت!");
+ }else if(money>=prices[house+1]){
+  money-=prices[house+1];
+  house++;
+  say("🏡 مبروك! اشتريت "+["","شقة صغيرة","بيت جميل","فيلا فخمة"][house]);
+ }else{
+  say("لسه محتاج فلوس أكتر عشان تشتري البيت.");
+ }
+ update();
+}
+
+function buyFood(){
+ if(money>=25){
+  money-=25;
+  food++;
+  say("اشتريت أكل للعيلة 🍔");
+  happy=Math.min(100,happy+5);
+ }else say("معاكش فلوس كفاية للأكل.");
+ update();
+}
+
+function buyGift(){
+ if(!married){
+  say("كوّن عيلتك الأول!");
+ }else if(money>=50){
+  money-=50;
+  gifts++;
+  happy=Math.min(100,happy+10);
+  say("🎁 فرّحت عيلتك بهدية جميلة!");
+ }else say("محتاج فلوس أكتر عشان تشتري هدية.");
+ update();
+}
+
+function upgrade(){
+ let prices=[0,150,350,700,1400];
+ if(job===0){
+  say("لازم تشتغل الأول!");
+ }else if(job>=5){
+  say("أنت وصلت لأعلى وظيفة!");
+ }else if(money>=prices[job]){
+  money-=prices[job];
+  job++;
+  say("⭐ مبروك! ترقيت وبقيت "+jobs[job]);
+ }else say("اجمع فلوس أكتر عشان تترقى.");
+ update();
+}
+
+function move(dir){
+ x=Math.max(40,Math.min(850,x+dir*25));
+ say("أنت بتتمشى في المدينة. استكشف المكان!");
+}
+
+function saveGame(){
+ localStorage.setItem("lifeGame",JSON.stringify({
+ money,house,job,happy,married,children,food,gifts,x
+ }));
+ say("💾 تم حفظ تقدمك!");
+}
+
+function loadGame(){
+ let s=localStorage.getItem("lifeGame");
+ if(s){
+  try{
+   Object.assign(window,JSON.parse(s));
+  }catch(e){}
+ }
+}
+
+function resetGame(){
+ if(confirm("هل تريد بداية جديدة؟")){
+  localStorage.removeItem("lifeGame");
+  location.reload();
+ }
+}
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
+}
+
+function drawPerson(px,py,color,scale=1){
+ ctx.save();
+ ctx.translate(px,py);
+ ctx.scale(scale,scale);
+ ctx.fillStyle="#f1c49b";
+ ctx.beginPath();
+ ctx.arc(0,-48,14,0,Math.PI*2);
+ ctx.fill();
+ rect(-12,-34,24,37,color);
+ rect(-11,2,9,24,"#26364c");
+ rect(3,2,9,24,"#26364c");
+ rect(-19,-29,7,30,"#f1c49b");
+ rect(12,-29,7,30,"#f1c49b");
+ ctx.fillStyle="#222";
+ ctx.beginPath();
+ ctx.arc(-5,-50,2,0,7);
+ ctx.arc(5,-50,2,0,7);
+ ctx.fill();
+ ctx.restore();
+}
+
+function building(x,y,w,h,color,label){
+ rect(x,y,w,h,color);
+ for(let i=0;i<3;i++){
+  for(let j=0;j<2;j++){
+   rect(x+15+i*35,y+20+j*45,20,25,"#b8e4ed");
+  }
+ }
+ rect(x+w/2-20,y+h-50,40,50,"#654b36");
+ ctx.fillStyle="white";
+ ctx.font="bold 17px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(label,x+w/2,y-10);
+}
+
+function draw(){
+ frame++;
+ ctx.clearRect(0,0,900,430);
+
+ // Sky
+ rect(0,0,900,300,"#85c9ed");
+
+ // Sun
+ ctx.fillStyle="#ffdf73";
+ ctx.beginPath();
+ ctx.arc(780,65,38,0,7);
+ ctx.fill();
+
+ // Clouds
+ ctx.fillStyle="white";
+ for(let i=0;i<3;i++){
+  let cx=((i*300+frame*.15)%1000)-50;
+  ctx.beginPath();
+  ctx.arc(cx,90,20,0,7);
+  ctx.arc(cx+25,80,25,0,7);
+  ctx.arc(cx+50,90,20,0,7);
+  ctx.fill();
+ }
+
+ // Buildings
+ building(20,170,155,130,"#c18a65","🏪 متجر");
+ building(210,130,165,170,"#9ba9c0","🏢 شركة");
+ building(420,180,140,120,"#d1a26d","🏠 بيت");
+ building(610,145,180,155,"#c7a2d0","🏡 منزل");
+
+ // Road
+ rect(0,300,900,130,"#525b64");
+ rect(0,355,900,5,"#f6df82");
+
+ for(let i=0;i<8;i++){
+  rect(i*130+((frame*.5)%130),370,60,5,"white");
+ }
+
+ // Player
+ drawPerson(x,300,"#2865ae");
+
+ if(married){
+  drawPerson(x+45,300,"#c45b92",.9);
+  for(let i=0;i<children;i++){
+   drawPerson(x+85+i*30,300,"#e8a53b",.55);
+  }
+ }
+
+ ctx.fillStyle="white";
+ ctx.font="bold 19px Arial";
+ ctx.textAlign="center";
+ ctx.fillText("مدينة الأحلام",450,28);
+
+ requestAnimationFrame(draw);
+}
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")move(-1);
+ if(e.key==="ArrowRight")move(1);
+});
+
+loadGame();
+update();
+draw();
+</script>
+</body>
+</html>
